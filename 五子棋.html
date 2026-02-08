@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双人五子棋</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui, sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;background:#f6f7f9;padding:20px}
+  h1{margin-bottom:10px;color:#333}
+  .info{margin-bottom:12px;font-size:16px}
+  #board{width:360px;height:360px;border:2px solid #333;background:#e6c088;position:relative}
+  .grid{position:absolute;width:20px;height:20px;border-right:1px solid #666;border-bottom:1px solid #666}
+  .piece{width:18px;height:18px;border-radius:50%;position:absolute;transform:translate(-50%,-50%)}
+  .black{background:#000}
+  .white{background:#fff;border:1px solid #333}
+  #reset{margin-top:15px;padding:8px 16px;font-size:16px;cursor:pointer;background:#333;color:#fff;border:none;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>双人五子棋</h1>
+<div class="info">当前：<span id="turn">黑方</span> 落子</div>
+<div id="board"></div>
+<button id="reset">重新开始</button>
+
+<script>
+const size = 15;
+const cell = 24;
+const board = document.getElementById('board');
+const turnText = document.getElementById('turn');
+const resetBtn = document.getElementById('reset');
+
+let grid = Array.from({length:size},()=>Array(size).fill(0));
+let isBlackTurn = true;
+
+// 画棋盘线
+for(let i=0;i<size;i++){
+  for(let j=0;j<size;j++){
+    const div = document.createElement('div');
+    div.className = 'grid';
+    div.style.left = `${i*cell}px`;
+    div.style.top = `${j*cell}px`;
+    board.appendChild(div);
+  }
+}
+
+// 落子
+board.addEventListener('click',e=>{
+  const rect = board.getBoundingClientRect();
+  const x = Math.round((e.clientX - rect.left)/cell);
+  const y = Math.round((e.clientY - rect.top)/cell);
+  if(x<0||x>=size||y<0||y>=size||grid[y][x]!==0) return;
+
+  const val = isBlackTurn ? 1 : 2;
+  grid[y][x] = val;
+  const p = document.createElement('div');
+  p.className = val===1 ? 'piece black' : 'piece white';
+  p.style.left = `${x*cell}px`;
+  p.style.top = `${y*cell}px`;
+  board.appendChild(p);
+
+  if(checkWin(x,y,val)){
+    setTimeout(()=>{
+      alert((isBlackTurn?'黑方':'白方')+' 赢了！');
+    },100);
+    return;
+  }
+
+  isBlackTurn = !isBlackTurn;
+  turnText.textContent = isBlackTurn ? '黑方' : '白方';
+});
+
+// 五子连珠判断
+function checkWin(x,y,val){
+  const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  for(let [dx,dy] of dirs){
+    let cnt=1;
+    for(let s=1;s<5;s++){
+      const nx=x+dx*s, ny=y+dy*s;
+      if(nx>=0&&nx<size&&ny>=0&&ny<size&&grid[ny][nx]===val) cnt++;
+      else break;
+    }
+    for(let s=1;s<5;s++){
+      const nx=x-dx*s, ny=y-dy*s;
+      if(nx>=0&&nx<size&&ny>=0&&ny<size&&grid[ny][nx]===val) cnt++;
+      else break;
+    }
+    if(cnt>=5) return true;
+  }
+  return false;
+}
+
+resetBtn.addEventListener('click',()=>{
+  grid=Array.from({length:size},()=>Array(size).fill(0));
+  board.querySelectorAll('.piece').forEach(p=>p.remove());
+  isBlackTurn=true;
+  turnText.textContent='黑方';
+});
+</script>
+</body>
+</html>
